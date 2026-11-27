@@ -222,6 +222,9 @@ th{color:var(--dim);font-weight:600;background:var(--panel);position:sticky;top:
 <button class="link" id="adminLink">Researcher view</button>
 
 <script>
+/* ===== SETUP: paste your Google Apps Script web app URL between the quotes ===== */
+const SHEET_URL = "";
+/* ============================================================================== */
 {
 const ART={
 gender:`<svg viewBox="0 0 100 100"><g class="sway" fill="none" stroke="#f3eee4" stroke-width="5" stroke-linecap="round"><circle cx="38" cy="40" r="16"/><path d="M38 56v22M29 69h18"/></g><g class="sway" style="animation-delay:-1.3s" fill="none" stroke="#9cc3e6" stroke-width="5" stroke-linecap="round"><circle cx="62" cy="58" r="16"/><path d="M73 47l13-13M76 34h10v10"/></g></svg>`,
@@ -335,7 +338,11 @@ async function finish(){
   saveLocal(rec);
   $('endTitle').textContent='Thank you!';$('endText').textContent='Saving your answers…';show('s9');
   let ok=false;
-  try{
+  if(SHEET_URL){
+    try{await fetch(SHEET_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({cols:COLS,row:COLS.map(c=>rec[c]??'')})});ok=true}
+    catch(e){ok=false}
+  }
+  if(!ok)try{
     const db=await claude.use('db');const user=await claude.use('user');
     const id=user?await user.id():null;
     if(db&&id){const ref=db.doc('responses/'+id);const cur=await ref.get();
